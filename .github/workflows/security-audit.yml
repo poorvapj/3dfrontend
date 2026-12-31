@@ -51,7 +51,7 @@ jobs:
       - name: Stop the copy
         if: always()
         run: touch .zap-stop && sleep 8
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: security-test-results
@@ -73,6 +73,6 @@ jobs:
         run: docker run --rm -v "$PWD:/src" aquasec/trivy:0.77.0 fs --scanners vuln,secret,misconfig --severity CRITICAL --exit-code 1 /src
       - name: Inventory vulnerabilities (grype, fails on critical)
         run: docker run --rm -v "$PWD:/src" anchore/grype:v0.124.0 sbom:/src/sbom.cdx.json --fail-on critical
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: software-inventory, path: sbom.cdx.json, if-no-files-found: ignore }
