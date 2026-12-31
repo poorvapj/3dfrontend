@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+/* Brand tokens taken from the school crest (royal blue and orange). */
+@theme {
+  --color-brand: #f06135;
+  --color-brand-dark: #b83f18;
+  --color-brand-soft: #fdeee8;
+  --color-ink: #16265a;
+  --color-ink-soft: #3f4d73;
+  --color-ink-deep: #0c1438;
+  --color-paper: #faf8f4;
+  --color-line: #e6e1d8;
+  --color-muted: #6b7280;
+  --font-display: var(--font-serif, "Iowan Old Style"), "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: var(--font-body, ui-sans-serif), system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-white text-ink antialiased; }
+/* A very long word or web address typed by an editor breaks onto the next line instead of widening the page. */
+:is(#main, [data-site]) :is(h1, h2, h3, h4, p, li, blockquote, figcaption, dd) { overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+@utility shell { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+@utility display { font-family: var(--font-display); @apply font-normal; text-wrap: balance; }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@utility eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em] text-brand-dark; }
+
+@utility link-more { @apply inline-flex items-center gap-2 border-b border-brand pb-1 text-sm font-semibold uppercase tracking-[0.14em] transition-[gap] hover:gap-4; }
+@utility underline-grow { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.35s; &:hover { background-size: 100% 1px; } }
+
+@utility btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-sm border border-transparent px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+
+@layer components {
+  /* Controls shared by the website and the admin panel. */
+  .btn-primary { @apply btn bg-brand-dark text-white hover:bg-ink; }
+  .btn-ink { @apply btn bg-ink text-white hover:bg-ink-soft; }
+  .btn-outline { @apply btn border-line bg-white text-ink hover:border-ink; }
+  .btn-danger { @apply btn border-red-200 bg-white text-red-700 hover:bg-red-50; }
+  .input { @apply w-full rounded-sm border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/40 focus-within:border-ink focus-within:ring-2 focus-within:ring-brand/40; }
+  .label { @apply mb-1 block text-xs font-semibold text-ink-soft; }
+  .panel { @apply rounded-md border border-line bg-white; }
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply whitespace-nowrap border-b border-line bg-paper px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted; }
+  .table td { @apply border-b border-line px-4 py-2.5 align-top; }
+  .table tbody tr:hover { @apply bg-paper/70; }
+}
+
+/* iPhones zoom the whole page when a field with text smaller than 16px is tapped. */
+@media (max-width: 767px) { input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; } }
+
+/* On the narrowest phones a long word such as "Transportation" is wider than the screen at heading size. */
+@media (max-width: 379px) {
+  h1.display { font-size: 2.25rem !important; }
+  h2.display { font-size: 1.875rem !important; }
+}
+
+@media print { .no-print { display: none !important; } body { background: white; } }
+
+/* Pieces rise into view as the page is scrolled; see the website's reveal.tsx, which sets the attribute. */
+[data-reveal] { transition: opacity 0.9s ease, translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+[data-reveal="wait"] { opacity: 0; translate: 0 44px; }
+.hero-media { animation: hero-zoom 14s ease-out both; }
+@keyframes hero-zoom { from { transform: scale(1.08); } }
+
+/* Small labels on navy use the brighter orange, which reads there. */
+.on-dark .eyebrow { color: var(--color-brand); }
+
+/* Page transition and the hero's entrance. Opacity and position only. */
+.page-enter { animation: page-in 0.5s ease-out both; }
+@keyframes page-in { from { opacity: 0; } }
+.rise > * { animation: rise-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise > :nth-child(2) { animation-delay: 0.1s; }
+.rise > :nth-child(3) { animation-delay: 0.2s; }
+.rise > :nth-child(4) { animation-delay: 0.3s; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(24px); } }
+
+/* Headings arrive word by word: on screen at first by animation, further down as they are reached. */
+.word { display: inline-block; transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--wait, 0ms) + var(--i) * 90ms); }
+[data-reveal="wait"]:has(.word) { opacity: 1; translate: none; }
+[data-reveal="wait"] .word { opacity: 0; translate: 0 0.6em; transition: none; }
+.rise > :has(.word) { animation: none; }
+.rise .word { animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.15s + var(--i) * 90ms); }
+/* The rest of the opening screen follows, one line after another. */
+.rise > :nth-child(3) { animation-delay: 0.5s; }
+.rise > :nth-child(4) { animation-delay: 0.75s; }
+.rise > :nth-child(5) { animation-delay: 1s; }
+
+/* A section's own lettering, chosen in the page editor. */
+[data-hf] :is(h1, h2, h3) { font-family: var(--hf) !important; }
+[data-hs="s"] :is(h1, h2) { font-size: clamp(1.4rem, 3vw, 1.9rem) !important; }
+[data-hs="l"] :is(h1, h2) { font-size: clamp(2.3rem, 5vw, 3.8rem) !important; }
+[data-hs="xl"] :is(h1, h2) { font-size: clamp(2.7rem, 7vw, 5rem) !important; }
+[data-hb] :is(h1, h2, h3) { font-weight: 700 !important; }
+[data-hi] :is(h1, h2, h3) { font-style: italic; }
+[data-pf] :is(p, blockquote, li) { font-family: var(--pf) !important; }
+[data-ps="s"] :is(p, blockquote) { font-size: 0.875rem !important; }
+[data-ps="l"] :is(p, blockquote) { font-size: 1.2rem !important; }
+[data-ps="xl"] :is(p, blockquote) { font-size: clamp(1.25rem, 3vw, 1.5rem) !important; }
+[data-pb] :is(p, blockquote) { font-weight: 600; }
+[data-pi] :is(p, blockquote) { font-style: italic; }
+[data-align="left"] :is(h1, h2, h3, p, blockquote) { text-align: left !important; }
+[data-align="center"] :is(h1, h2, h3, p, blockquote) { text-align: center !important; }
+[data-align="right"] :is(h1, h2, h3, p, blockquote) { text-align: right !important; }
+
+/* Mobile menu slides in from the right. */
+.drawer[open] { animation: drawer-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+body:has(dialog[open]) { overflow: hidden; }
+
+/* A colour the editor chose for the top of a page; the words turn white or navy so they stay readable. */
+[data-page-colour] header { background-color: var(--page-shade) !important; }
+[data-page-colour] header :is(h1, p, nav) { color: var(--color-ink) !important; }
+[data-page-colour="dark"] header :is(h1, p, nav) { color: #fff !important; }
+[data-page-colour="dark"] header .btn-outline { background: transparent; border-color: #fff; color: #fff; }
+
+/* Which part of a section's photo the editor chose to show. The clip keeps a zoomed photo inside its frame. */
+[data-focus] .focus-photo {
+  object-position: var(--fx) var(--fy) !important;
+  transform-origin: var(--fx) var(--fy);
+  scale: var(--fz);
+  clip-path: inset(calc(var(--fy) * var(--cut)) calc((100% - var(--fx)) * var(--cut)) calc((100% - var(--fy)) * var(--cut)) calc(var(--fx) * var(--cut)));
+}
+
+/* Lettering dragged elsewhere in the builder. Phones and tablets keep the ordinary layout. */
+@media (min-width: 1024px) {
+  [data-moved~="eyebrow"] [data-move="eyebrow"] { translate: var(--mv-eyebrow); position: relative; z-index: 5; }
+  [data-moved~="heading"] [data-move="heading"] { translate: var(--mv-heading); position: relative; z-index: 5; }
+  [data-moved~="form"] [data-move="form"] { translate: var(--mv-form); position: relative; z-index: 5; }
+  [data-moved~="text"] [data-move="text"] { translate: var(--mv-text); position: relative; z-index: 5; }
+}

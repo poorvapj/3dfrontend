@@ -1,0 +1,32 @@
+node_modules
+.next
+.env
+.env.*
+!.env.example
+.pgdata
+/storage
+next-env.d.ts
+*.log
+.next-smoke-resources.mjs
+.backup
+tsconfig.tsbuildinfo
+**/.keys/
+.next
+.e2e-stop
+
+# Raw scanner output (the reviewed reports are in security/reports)
+security/zap/reports/*
+!security/zap/reports/.gitkeep
+.zap-stop
+.security-env.json
+
+# Scanner output and history
+security/history/
+security/reports/
+test-results/
+security-audit/raw-results/
+security-audit/screenshots/
+.e2e-build-fingerprint.json
+.claude/
+.agents/
+skills-lock.json

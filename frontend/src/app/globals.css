@@ -1,0 +1,23 @@
+@import "@nws/shared/theme.css";
+@source "../../../shared/src";
+
+/* ---------- A light finish for every website page ----------
+   Kept here, not in the shared theme, so that the admin panel and its previews are not touched. */
+#main .btn-primary, #main .btn-ink, #main .btn-outline, #main .btn, header .btn-primary { border-radius: 999px; transition: background-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s; }
+#main :is(.btn-primary, .btn-ink, .btn-outline, .btn):not(:disabled):hover, header .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0.75rem 1.5rem rgb(22 38 90 / 0.18); }
+#main .input { border-radius: 0.75rem; }
+#main .panel { border-radius: 1.25rem; box-shadow: 0 0.75rem 2rem rgb(22 38 90 / 0.07); }
+
+/* Photographs that stand on their own get soft corners; those filling a whole band are left alone. */
+#main :is(section, article, header) img.object-cover:not(.absolute):not([data-nimg="fill"]):not([class*="rounded"]) { border-radius: 1rem; }
+#main div.overflow-hidden:has(> img.object-cover:not(.absolute)) { border-radius: 1rem; }
+
+/* Cards that lead somewhere lift towards the pointer. */
+#main li > :is(a.group, article.group) { transition: transform 0.3s; }
+#main li > :is(a.group, article.group):hover { transform: translateY(-6px); }
+
+/* The top of each inner page: a warm glow, and an orange stroke that draws itself under the words. */
+#main header[data-header="plain"], #main header[data-header="editorial"] { background-image: radial-gradient(40rem circle at 90% 0%, color-mix(in srgb, var(--color-brand) 14%, transparent), transparent 70%); }
+#main header[data-header="action"] { background-image: radial-gradient(40rem circle at 10% 100%, color-mix(in srgb, var(--color-brand) 20%, transparent), transparent 70%); }
+#main header[data-header="plain"] h1::after { content: ""; display: block; width: 6rem; height: 4px; margin-top: 1rem; border-radius: 999px; background: linear-gradient(90deg, var(--color-brand), transparent); transform-origin: left; animation: stroke 0.9s 0.5s ease-out both; }
+@keyframes stroke { from { transform: scaleX(0); } }

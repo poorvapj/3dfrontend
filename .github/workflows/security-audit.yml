@@ -1,0 +1,78 @@
+name: Security audit
+# Scans a throwaway copy of the site inside the runner. Nothing is deployed and production is never contacted.
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: school
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:ci@localhost:5432/school
+      DATABASE_URL: postgresql://postgres:ci@localhost:5432/school
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run db:generate
+      - name: Security tests (access control, CSRF, uploads, headers, sign-in limits)
+        run: node security/scripts/scan.mjs --tests-only --label ci-tests
+      - name: Start a throwaway copy for the scanner
+        run: |
+          nohup node security/scripts/scan.mjs --serve --skip-build > serve.log 2>&1 &
+          for i in $(seq 90); do curl -sf http://localhost:3100/robots.txt > /dev/null && exit 0; sleep 2; done
+          cat serve.log; exit 1
+      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: http://localhost:3100
+          docker_name: zaproxy/zap-stable:2.17.1
+          rules_file_name: security/zap/rules.tsv
+          cmd_options: "-I" # warnings are reported; only rules marked FAIL fail the check
+          fail_action: true
+          allow_issue_writing: false
+          artifact_name: zap-baseline-report
+      - name: Fail on any high-risk finding
+        if: always()
+        run: |
+          test -f report_json.json && node -e 'const r=require("./report_json.json");const high=r.site.flatMap(s=>s.alerts).filter(a=>a.riskcode==="3");for(const a of high)console.log("HIGH",a.alert);process.exit(high.length?1:0)'
+      - name: Stop the copy
+        if: always()
+        run: touch .zap-stop && sleep 8
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: security-test-results
+          path: security/zap/reports/
+          if-no-files-found: ignore
+  code-and-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - name: Secrets in Git history (gitleaks)
+        run: docker run --rm -v "$PWD:/src" zricethezav/gitleaks:v8.30.1 git --redact --no-banner /src
+      - name: Code (semgrep)
+        run: docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.190.0 semgrep scan --metrics=off --error --severity ERROR --config p/javascript --config p/typescript --config p/nodejs --config p/owasp-top-ten .
+      - name: Software inventory (syft)
+        run: docker run --rm -v "$PWD:/src" anchore/syft:v1.58.0 scan dir:/src -o cyclonedx-json=/src/sbom.cdx.json
+      - name: Dependencies (trivy, fails on critical)
+        run: docker run --rm -v "$PWD:/src" aquasec/trivy:0.77.0 fs --scanners vuln,secret,misconfig --severity CRITICAL --exit-code 1 /src
+      - name: Inventory vulnerabilities (grype, fails on critical)
+        run: docker run --rm -v "$PWD:/src" anchore/grype:v0.124.0 sbom:/src/sbom.cdx.json --fail-on critical
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with: { name: software-inventory, path: sbom.cdx.json, if-no-files-found: ignore }

@@ -1,0 +1,159 @@
+.page { background: var(--color-ink-deep); color: #fff; overflow: clip; }
+
+/* ---------- Opening screen ---------- */
+.hero { position: relative; isolation: isolate; display: flex; min-height: calc(100svh - 2.5rem); flex-direction: column; justify-content: flex-end; padding-top: 7rem; overflow: hidden; }
+.slide { position: absolute; inset: 0; z-index: -3; opacity: 0; animation: slide 18s infinite; }
+.slide:first-child { opacity: 1; }
+.slide img { object-fit: cover; object-position: center 80%; }
+.slide:nth-child(2) { animation-delay: 6s; }
+.slide:nth-child(3) { animation-delay: 12s; }
+/* Each photo holds for six seconds; negative start keeps the first one already on screen. */
+.slide:first-child { animation-delay: -1.5s; }
+.slide:nth-child(2) { animation-delay: 4.5s; }
+.slide:nth-child(3) { animation-delay: 10.5s; }
+@keyframes slide {
+  0% { opacity: 0; transform: scale(1.18); }
+  8%, 33% { opacity: 1; }
+  41% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; }
+}
+.shade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(to top, var(--color-ink-deep) 2%, rgb(12 20 56 / 0.6) 45%, rgb(12 20 56 / 0.15)); }
+/* On a wide screen only the side with the words is darkened, so the performers stay bright. */
+@media (min-width: 1024px) { section[data-hero] .shade { background: linear-gradient(to top, var(--color-ink-deep), transparent 18%), linear-gradient(90deg, rgb(12 20 56 / 0.82) 30%, rgb(12 20 56 / 0.45) 60%, transparent 90%); } }
+.veil { position: absolute; inset: 0; z-index: -2; background: rgb(12 20 56 / 0.72); }
+/* A warm light that follows the pointer. */
+.spot { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(34rem circle at var(--mx, 75%) var(--my, 30%), color-mix(in srgb, var(--color-brand) 32%, transparent), transparent 65%); mix-blend-mode: screen; }
+
+.title { font-size: clamp(2.6rem, min(9.2vw, 11.5svh), 8.5rem) !important; line-height: 0.95; text-transform: uppercase; font-weight: 700; letter-spacing: -0.01em; }
+.line { display: block; overflow: hidden; padding-top: 0.12em; margin-top: -0.06em; }
+.line > span { display: block; animation: up 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.line:nth-child(2) > span { animation-delay: 0.12s; }
+.line:nth-child(3) > span { animation-delay: 0.24s; }
+@keyframes up { from { transform: translateY(105%); } }
+.glow { background: linear-gradient(100deg, var(--color-brand) 20%, #ffd2a8 40%, var(--color-brand) 60%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 5s linear infinite; }
+.line > .glow { animation: up 1s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) both, shine 5s linear infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.outline { color: transparent; -webkit-text-stroke: 2px #fff; }
+
+/* ---------- Numbers ---------- */
+.number { font-size: clamp(3.5rem, 8vw, 7rem); line-height: 1; font-weight: 700; background: linear-gradient(180deg, #fff 30%, rgb(255 255 255 / 0.2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- Photo wall ---------- */
+.tile { position: relative; overflow: hidden; border-radius: 1.25rem; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out; }
+.tile img { object-fit: cover; transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tile:hover img { scale: 1.1; }
+
+
+/* ---------- Depth ---------- */
+.grab { touch-action: pan-y; cursor: grab; user-select: none; }
+.grab:active { cursor: grabbing; }
+.control { display: grid; width: 3rem; height: 3rem; cursor: pointer; place-items: center; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 999px; }
+.control:hover { background: #fff; color: var(--color-ink); }
+.orbit { position: absolute; left: 50%; top: 50%; }
+.orbit:focus-within { opacity: 1 !important; }
+
+.stage3d { --w: clamp(9.5rem, 22vw, 17rem); --depth: calc(var(--w) * 1.65); height: calc(var(--w) * 1.6); perspective: 1400px; display: grid; place-items: center; overflow: hidden; }
+.ring { position: relative; width: var(--w); height: calc(var(--w) * 1.3); transform-style: preserve-3d; transform: translateZ(calc(var(--depth) * -1)); }
+.face { position: absolute; inset: 0; overflow: hidden; border-radius: 1rem; backface-visibility: hidden; border: 4px solid #fff; color: #fff; box-shadow: 0 1rem 2rem rgb(22 38 90 / 0.2); }
+
+/* The headline leans towards the pointer. */
+.lean { transform: perspective(1000px) rotateX(var(--lx, 0deg)) rotateY(var(--ly, 0deg)); transition: transform 0.3s ease-out; }
+
+/* A floor of lines running to the horizon. */
+.floor { position: absolute; inset: auto -50% 0; z-index: -1; height: 45%; pointer-events: none; transform: perspective(320px) rotateX(62deg); transform-origin: bottom; background-image: linear-gradient(color-mix(in srgb, var(--color-brand) 55%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 55%, transparent) 1px, transparent 1px); background-size: 4rem 4rem; mask-image: linear-gradient(transparent, #000 70%); animation: floor 3s linear infinite; }
+@keyframes floor { to { background-position: 0 4rem; } }
+
+/* Photo tiles stand their names out from the picture. */
+.tile { transform-style: preserve-3d; }
+
+/* A line at the top that fills as the page is read. */
+.progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .progress { display: block; position: fixed; inset: 0 0 auto; z-index: 50; height: 3px; background: var(--color-brand); transform-origin: left; animation: fill linear both; animation-timeline: scroll(); }
+  @keyframes fill { from { transform: scaleX(0); } }
+}
+
+/* ---------- Sparks ---------- */
+.sparks { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+
+/* ---------- Class picker ---------- */
+/* A staircase that climbs with the child: two flights on a phone, one long one on a wide screen. */
+.stairs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; gap: 0.35rem; padding-top: 3rem; }
+.step { display: flex; flex-direction: column; justify-content: flex-end; height: calc(3.5rem + var(--row) * 0.8rem); cursor: pointer; position: relative; }
+.block { display: flex; height: 100%; align-items: flex-start; justify-content: center; border-radius: 0.6rem 0.6rem 0.2rem 0.2rem; padding-top: 0.6rem; font-size: 0.8rem; font-weight: 700;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--shade) 55%, transparent), color-mix(in srgb, var(--shade) 8%, transparent)); border-top: 4px solid var(--shade);
+  transform-origin: bottom; transition: translate 0.25s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.25s, box-shadow 0.25s; }
+.step:hover .block { translate: 0 -0.6rem; }
+.step[aria-pressed="true"] .block { translate: 0 -0.8rem; background: var(--shade); color: var(--color-ink-deep); box-shadow: 0 0 2.5rem var(--shade); }
+@media (min-width: 1024px) {
+  .stairs { grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0.5rem; }
+  .step { height: calc(4rem + var(--i) * 0.75rem); }
+}
+@supports (animation-timeline: view()) {
+  .block { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  @keyframes grow { from { transform: scaleY(0.15); } }
+}
+/* The cap hops on to the chosen step, with a little burst of colour. */
+.cap { position: absolute; bottom: calc(100% + 0.9rem); left: 50%; translate: -50% 0; animation: hop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes hop { from { opacity: 0; transform: translateY(-2.5rem) rotate(-30deg); } }
+.cap i { position: absolute; top: 50%; left: 50%; width: 0.4rem; height: 0.4rem; border-radius: 999px; background: var(--shade); opacity: 0; animation: burst 0.8s 0.25s ease-out; }
+@keyframes burst { from { opacity: 1; transform: rotate(var(--a)) translateY(-0.5rem); } to { opacity: 0; transform: rotate(var(--a)) translateY(-3rem); } }
+.pop { animation: pop 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+@keyframes pop { from { opacity: 0; transform: perspective(1000px) rotateX(-25deg) translateY(30px) scale(0.94); } }
+
+/* ---------- Results ---------- */
+.prize::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%) 200% 0 / 250% 100% no-repeat; }
+.prize:hover::after { background-position: -100% 0; transition: background-position 0.9s; }
+.big { font-size: clamp(5rem, 22vw, 16rem); line-height: 0.9; }
+
+/* ---------- Always within reach ---------- */
+.dock { position: fixed; bottom: 1rem; left: 1rem; z-index: 30; display: flex; gap: 0.5rem; }
+.ringing { animation: ringing 2s infinite; }
+@keyframes ringing { 0% { box-shadow: 0 0 0 0 rgb(240 97 53 / 0.8); } 100% { box-shadow: 0 0 0 1.25rem rgb(240 97 53 / 0); } }
+
+/* ---------- Greeting ---------- */
+.doors { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2.5rem; }
+.door { position: relative; isolation: isolate; display: flex; height: 7rem; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: 1.75rem; border: 2px solid rgb(255 255 255 / 0.18); transition: height 0.6s cubic-bezier(0.2, 0.9, 0.2, 1), flex-grow 0.6s cubic-bezier(0.2, 0.9, 0.2, 1), border-color 0.3s, box-shadow 0.3s; }
+.door img { z-index: -2; object-fit: cover; filter: grayscale(0.8); scale: 1.02; transition: filter 0.6s, scale 1.2s; }
+.door::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(12 20 56 / 0.95) 15%, rgb(12 20 56 / 0.2) 80%); }
+.door[data-open="true"] { height: 26rem; border-color: var(--color-brand); box-shadow: 0 1.5rem 3rem rgb(240 97 53 / 0.3); }
+.door[data-open="true"] img { filter: none; scale: 1.12; }
+@media (min-width: 768px) {
+  .doors { flex-direction: row; height: 27rem; }
+  .door { height: auto; flex: 1; min-width: 0; }
+  .door[data-open="true"] { height: auto; flex: 2.6; }
+}
+/* The whole panel is the button; the words sit at its foot. */
+.knock { display: flex; cursor: pointer; align-items: center; gap: 1rem; padding: 1.5rem; text-align: left; }
+.knock::before { content: ""; position: absolute; inset: 0; }
+.knock:focus-visible { outline-offset: -4px; }
+.badge { display: grid; width: 3.5rem; height: 3.5rem; flex: none; place-items: center; border-radius: 999px; background: rgb(255 255 255 / 0.18); backdrop-filter: blur(6px); transition: rotate 0.6s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.3s; }
+.door[data-open="true"] .badge { background: var(--color-brand-dark); rotate: 360deg; }
+.inside { position: relative; z-index: 1; padding: 0 1.5rem 1.5rem; pointer-events: none; }
+.way { display: inline-flex; min-height: 2.75rem; pointer-events: auto; align-items: center; gap: 0.5rem; border-radius: 999px; background: #fff; padding: 0 1.1rem; color: var(--color-ink); font-size: 0.875rem; font-weight: 600; transition: translate 0.2s, background-color 0.2s, color 0.2s; }
+.way:hover { translate: 0 -4px; background: var(--color-brand-dark); color: #fff; }
+.fly { animation: pop 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: calc(var(--i) * 80ms); }
+
+/* ---------- What a child loves ---------- */
+.love { display: flex; min-height: 3.5rem; cursor: pointer; align-items: center; gap: 0.6rem; border: 2px solid var(--color-line); border-radius: 999px; background: #fff; color: var(--color-ink); padding: 0 1.4rem; font-weight: 600; transition: translate 0.2s, background-color 0.2s; }
+.love:hover { translate: 0 -3px; border-color: var(--color-brand); }
+.love[aria-pressed="true"] { border-color: var(--color-brand); background: var(--color-brand-dark); color: #fff; }
+/* Photos land like cards dealt on to a table. */
+.deal { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 6px solid #fff; border-radius: 1rem; box-shadow: 0 1rem 2rem rgb(22 38 90 / 0.18); rotate: var(--turn); transition: rotate 0.3s, scale 0.3s; animation: deal 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) both; animation-delay: calc(var(--i) * 60ms); }
+.deal:hover { rotate: 0deg; scale: 1.06; z-index: 1; }
+@keyframes deal { from { opacity: 0; transform: translateY(-4rem) rotate(20deg) scale(0.7); } }
+
+/* ---------- Houses ---------- */
+.flag { position: relative; aspect-ratio: 3 / 2; overflow: hidden; cursor: pointer; border-radius: 1.25rem; transition: translate 0.3s, scale 0.3s, box-shadow 0.3s; }
+.flag:hover { translate: 0 -0.5rem; box-shadow: 0 1.5rem 2.5rem color-mix(in srgb, var(--shade) 45%, transparent); }
+.flag[aria-pressed="true"] { scale: 1.06; box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--shade), 0 1.5rem 3rem color-mix(in srgb, var(--shade) 60%, transparent); }
+.cheer { position: relative; animation: pop 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.cheer p:first-child { color: color-mix(in srgb, var(--shade) 65%, white); }
+.cheer i { position: absolute; top: -18rem; width: 0.55rem; height: 0.9rem; opacity: 0; pointer-events: none; animation: confetti 1.8s ease-in forwards; }
+@keyframes confetti { from { opacity: 1; } to { opacity: 0; transform: translateY(28rem) rotate(720deg); } }
+
+/* The call button waits until the opening screen's own buttons have gone by. */
+@supports (animation-timeline: scroll()) {
+  .dock { animation: appear linear both; animation-timeline: scroll(); animation-range: 250px 450px; }
+  @keyframes appear { from { opacity: 0; visibility: hidden; } }
+}

@@ -1,0 +1,37 @@
+version: 2
+updates:
+  # Single npm-workspaces monorepo: one package-lock.json at the repo root covers
+  # shared/, backend/, frontend/ and admin/ together. Dependabot's npm ecosystem is
+  # workspace-aware from a single root directory entry — adding a second entry per
+  # workspace folder would read the same lockfile again and open duplicate/competing
+  # PRs for the same dependency, so only one "/" entry is used here deliberately.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      # Patch/minor bumps across the whole workspace land as one PR instead of one
+      # per package, so a routine week doesn't produce a wall of near-identical PRs.
+      routine-updates:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+
+  # The two workflow files under .github/workflows/ (ci.yml, security-audit.yml)
+  # pin action versions (e.g. actions/checkout@vN) that Dependabot can also track.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      routine-updates:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+      - "github-actions"

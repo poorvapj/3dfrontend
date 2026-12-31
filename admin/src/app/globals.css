@@ -1,0 +1,135 @@
+@import "@nws/shared/theme.css";
+@source "../../../shared/src";
+
+/* The admin panel's own look, following the application design system: neutral greys, Manrope, one orange accent.
+   Page previews are marked data-site and keep the website's look. */
+body {
+  --theme-primary: #f97316; --theme-primary-light: #fb923c; --theme-primary-dark: #ea580c;
+  /* The bright orange of the reference theme, on buttons too. */
+  --color-brand: var(--theme-primary); --color-brand-dark: #c2410c; --color-brand-soft: #fff7ed;
+  --color-ink: #1a1f36; --color-ink-soft: #3c4257; --color-ink-deep: #1f2a44;
+  --color-paper: #fdfaf5; --color-line: #eceef3; --color-muted: #6b7280;
+  --font-sans: var(--f-ui), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+}
+[data-site] {
+  --color-brand: #f06135; --color-brand-dark: #b83f18; --color-brand-soft: #fdeee8;
+  --color-ink: #16265a; --color-ink-soft: #3f4d73; --color-ink-deep: #0c1438;
+  --color-paper: #faf8f4; --color-line: #e6e1d8; --color-muted: #6b7280;
+  --font-sans: var(--font-body, ui-sans-serif), system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.display:not([data-site] *) { font-family: var(--font-sans); font-weight: 500; letter-spacing: normal; }
+
+@layer components {
+  .btn-primary:not([data-site] *) { @apply rounded-lg bg-brand-dark font-medium hover:bg-[#9a3412]; }
+  .btn-ink:not([data-site] *) { @apply rounded-lg font-medium; }
+  .btn-outline:not([data-site] *) { @apply rounded-lg border-transparent bg-[#f3f5f9] font-semibold text-ink-soft hover:border-transparent hover:bg-[#e8ebf2]; }
+  .btn-danger:not([data-site] *) { @apply rounded-lg bg-white font-medium text-red-600 hover:bg-red-50; }
+  .input:not([data-site] *) { @apply min-h-10 rounded-md border-gray-300 transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/50; }
+  .label:not([data-site] *) { @apply mb-1.5 uppercase tracking-wider text-gray-500; }
+  .panel:not([data-site] *) { @apply rounded-xl border border-dashed border-[#e6e8ef]; box-shadow: 0 1px 3px rgb(31 42 68 / 0.04); }
+  .table th:not([data-site] *) { @apply bg-transparent px-3 py-2 text-xs font-medium uppercase tracking-wider text-gray-500 sm:px-5 sm:py-2.5; }
+  .table td:not([data-site] *) { @apply px-3 py-2.5 sm:px-5 sm:py-2.5; }
+  .table tbody tr:hover:not([data-site] *) { @apply bg-gray-50; }
+  .table tbody tr:last-child td:not([data-site] *) { @apply border-b-0; }
+  .table thead:not([data-site] *) { @apply bg-white; }
+  .table th:not([data-site] *), .table td:not([data-site] *) { border-bottom-style: dashed; }
+  .hero:not([data-site] *) { border: 1px dashed #f1e4d8; background: linear-gradient(100deg, #fff4ec, #fff 55%); }
+
+  .menu-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.2) transparent; }
+
+  /* The builder's top bar on one line: panel buttons, page name, then actions. */
+  [data-builder] [class*="_PuckHeader-inner"] { grid-template-columns: auto minmax(0, 1fr) auto !important; }
+  [data-builder] [class*="_PuckHeader-tools"] > div { flex-wrap: nowrap; white-space: nowrap; }
+  [data-builder] [class*="_PuckHeader-title"] { min-width: 0; overflow: hidden; white-space: nowrap; }
+
+  /* Floating menus under a button. */
+  .menu { @apply absolute right-0 z-40 mt-1.5 overflow-hidden rounded-lg border border-line bg-white py-1 text-sm shadow-xl; }
+  .menu-item { @apply flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left hover:bg-paper; }
+  .chip { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1 text-xs font-semibold text-ink-soft hover:border-muted aria-[current=true]:border-line aria-[current=true]:bg-white aria-[current=true]:text-brand-dark aria-[current=true]:shadow-md; }
+  /* A row of filter tabs in one pill, and the small icon buttons at the end of a table row. */
+  .tabs { @apply flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-gray-100 p-1; }
+  .tabs .chip { @apply border-transparent bg-transparent; }
+  .tabs .chip[aria-current="true"] { @apply bg-white shadow-md; }
+  .row-action { @apply grid size-9 place-items-center rounded text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600; }
+  /* The one thing to do with a card. */
+  .card-action { @apply flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-orange-50 py-1.5 text-xs font-bold text-orange-700 transition-colors hover:bg-brand-dark hover:text-white; }
+  kbd { @apply rounded border border-line bg-paper px-1.5 py-0.5 font-sans text-[0.65rem] font-semibold text-muted; }
+}
+summary::-webkit-details-marker { display: none; }
+
+/* The visual builder in the admin's colours: orange where Puck is blue, a navy rail and a cream desk. */
+html:root {
+  --puck-color-azure-01: #431407; --puck-color-azure-02: #7c2d12; --puck-color-azure-03: #9a3412; --puck-color-azure-04: #c2410c;
+  --puck-color-azure-05: #f97316; --puck-color-azure-06: #fb923c; --puck-color-azure-07: #fdba74; --puck-color-azure-08: #fed7aa;
+  --puck-color-azure-09: #ffe3c4; --puck-color-azure-10: #ffedd5; --puck-color-azure-11: #fff7ed; --puck-color-azure-12: #fffaf5;
+  --puck-font-family: var(--f-ui), system-ui, sans-serif;
+}
+/* The builder fills the screen at its real size, so dragging lines up with the pointer. */
+[data-admin] main:has([data-builder]) { zoom: 1; }
+[data-builder] [class*="_PuckLayout-nav"] { background: #1f2a44; }
+[data-builder] [class*="_PuckLayout-nav"] { border: 0; }
+/* The active tool is one rounded tile: no bar down its side. */
+[data-builder] [class*="_NavItem_"] [class*="_NavItem-link_"] { border: 0; margin-inline: auto; }
+[data-builder] [class*="_NavItem_"] [class*="_NavItem-link_"], [data-builder] [class*="_NavItem_"] [class*="_NavItem-linkIcon"] { color: #cbd5e1; }
+[data-builder] [class*="_NavItem--active"] [class*="_NavItem-link_"] { background: var(--color-brand-dark); border: 0; border-radius: 0.75rem; }
+[data-builder] [class*="_NavItem--active"] [class*="_NavItem-link_"], [data-builder] [class*="_NavItem--active"] [class*="_NavItem-linkIcon"] { color: #fff; }
+[data-builder] [class*="_NavItem--active"]::after, [data-builder] [class*="_NavItem--active"] [class*="_NavItem-link_"]::after { display: none; }
+[data-builder] [class*="_PuckHeader_"] { background: #fdfaf5; }
+[data-builder] [class*="_PuckLayout-inner"], [data-builder] [class*="_PuckLayout_"] { background: #fdfaf5; }
+/* The top bar also lies over the rail's column, so that corner is painted navy to join it. */
+@media (min-width: 638px) {
+  [data-builder] [class*="_PuckHeader_"] { background: linear-gradient(90deg, #1f2a44 68px, #fdfaf5 68px); border-image: linear-gradient(90deg, #1f2a44 68px, #e8e1d5 68px) 1; }
+  [data-builder] [class*="_PuckHeader-inner"] { background: transparent; }
+}
+[data-builder] [class*="_PuckCanvas_"] { background: #f6f1e8; }
+[data-builder] [class*="_DrawerItem-draggable"] { border: 1px dashed #eadfd2; border-radius: 0.75rem; }
+[data-builder] [class*="_DrawerItem-draggable"]:hover { border-color: var(--color-brand); }
+
+/* The builder library's group headings are too faint to read comfortably. */
+[aria-controls^="puck-drawer-category-"] > div { color: #4b5563 !important; }
+
+/* Dark mode: the same screens on gray-900 with gray-800 cards. Website previews (data-site) stay as visitors see them. */
+html.dark { color-scheme: dark; }
+html.dark body {
+  --color-ink: #f9fafb; --color-ink-soft: #d1d5db; --color-paper: #111827; --color-line: #374151; --color-muted: #9ca3af;
+  --color-brand-dark: #c2410c; --color-brand-soft: #3a2417;
+  --color-gray-50: #111827; --color-gray-100: #374151; --color-gray-200: #374151; --color-gray-300: #4b5563;
+  --color-gray-500: #9ca3af; --color-gray-600: #9ca3af; --color-gray-700: #d1d5db; --color-gray-900: #f9fafb;
+  --color-slate-50: #111827; color: #f9fafb;
+}
+html.dark [data-site] { color-scheme: light; --color-ink: #16265a; --color-ink-soft: #3f4d73; --color-paper: #faf8f4; --color-line: #e6e1d8; --color-muted: #6b7280; --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-brand-soft: #fdeee8; }
+html.dark :is(.bg-white, .panel, .menu, .btn-outline, .btn-danger, .input, dialog):not([data-site], [data-site] *) { background-color: #1f2937; color: #f9fafb; }
+html.dark :is(.bg-white\/80, .bg-white\/90):not([data-site] *) { background-color: rgb(31 41 55 / 0.9); }
+/* "ink" is the text colour here, so a block filled with it needs dark text. */
+html.dark .bg-ink:not([data-site] *) { background-color: #e5e7eb; color: #111827; }
+html.dark :is(.bg-red-50):not([data-site] *) { background-color: rgb(127 29 29 / 0.25); }
+html.dark :is(.bg-green-50):not([data-site] *) { background-color: rgb(20 83 45 / 0.3); }
+html.dark :is(.bg-amber-50):not([data-site] *) { background-color: rgb(120 53 15 / 0.3); }
+html.dark :is(.text-red-600, .text-red-700, .text-red-800):not([data-site] *) { color: #f87171; }
+html.dark .text-green-700:not([data-site] *) { color: #4ade80; }
+html.dark .text-amber-800:not([data-site] *) { color: #fbbf24; }
+html.dark .text-brand-dark:not([data-site] *) { color: #fb923c; }
+html.dark .btn-primary:not([data-site] *) { color: #fff; }
+@custom-variant dark (&:where(.dark, .dark *));
+html.dark nav a[aria-current="page"]:not([data-site] *) { color: #fb923c; }
+
+.drawer[open] { animation: drawer-in 0.3s ease-out; }
+@keyframes drawer-in { from { translate: 100% 0; } }
+html.dark .drawer { background-color: #111827; }
+html.dark .hero { border-color: #374151; background: #1f2937; }
+html.dark .panel { border-color: #374151; }
+html.dark .table thead:not([data-site] *) { background: #1f2937; }
+html.dark .btn-outline:not([data-site] *) { background-color: #374151; }
+
+/* A compact panel on computers. Zoom scales the page previews evenly, so their layout is unchanged.
+   Phones keep full size: fields stay at 16px and buttons stay easy to tap. */
+@media (min-width: 1024px) {
+  [data-admin] :is(header.no-print, main), [data-admin] > aside > * { zoom: 0.88; }
+  [data-admin] main .drawer { zoom: 1.1364; }
+  [data-admin] main .drawer > div { zoom: 0.88; }
+}
+html.dark .card-action { background: #3a2417; color: #fb923c; }
+html.dark .card-action:hover { background: var(--color-brand); color: #fff; }
